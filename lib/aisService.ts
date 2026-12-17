@@ -13,19 +13,20 @@ export function startSimulation(update: Updater, intervalMs = 2000): Feed {
   return { stop: () => clearInterval(id) };
 }
 
-/** Map one raw Open Waters v1 AIS message to a partial vessel update with guaranteed non-null strings. */
+/** Map one raw Open Waters v1 AIS message to a partial vessel update. */
 export function normalize(m: any): (Partial<Vessel> & { imo: string }) | null {
   try {
     const d = m?.decoded ?? m?.data ?? m;
-    const rawId = d?.imo ?? d?.mmsi ?? m?.mmsi;
+    const rawId = d?.mmsi ?? d?.imo ?? m?.mmsi;
     const lat = Number(d?.lat ?? d?.latitude);
     const lon = Number(d?.lon ?? d?.lng ?? d?.longitude);
     if (!rawId || !Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+    if (lat === 0 && lon === 0) return null;
 
     const imo = String(rawId).trim();
-    const rawName = (d?.name ?? d?.shipname ?? '').toString().trim();
+    const rawName = (d?.name ?? d?.shipname ?? d?.vessel_name ?? '').toString().trim();
     const rawDest = (d?.destination ?? '').toString().trim();
-    const sog = Number(d?.sog);
+    const sog = Number(d?.sog ?? d?.speed);
     const cog = Number(d?.cog ?? d?.heading);
 
     return {
@@ -54,20 +55,22 @@ export function upsert(prev: Vessel[], u: Partial<Vessel> & { imo: string }): Ve
     next[i] = {
       ...existing,
       ...u,
-      name: (u.name || existing.name || `AIS Vessel ${u.imo}`).toString(),
-      carrier: (u.carrier || existing.carrier || 'Live Feed').toString(),
+      name: (u.name || existing.name || `MMSI ${u.imo}`).toString(),
+      carrier: (u.carrier || existing.carrier || 'Open Waters AIS').toString(),
       destination: (u.destination || existing.destination || 'En Route').toString(),
       status,
     } as Vessel;
     return next;
   }
 
+  // Keep memory fast on mobile by capping live vessels at 800
+  const base = prev.length >= 800 ? prev.slice(prev.length - 799) : prev;
   return [
-    ...prev,
+    ...base,
     {
-      name: (u.name || `AIS Vessel ${u.imo}`).toString(),
+      name: (u.name || `MMSI ${u.imo}`).toString(),
       flag: 'Live AIS',
-      carrier: 'Live Feed',
+      carrier: 'Open Waters AIS',
       teu: 8500,
       draught: 12.5,
       origin: 'Live AIS',
@@ -90,27 +93,28 @@ export function upsert(prev: Vessel[], u: Partial<Vessel> & { imo: string }): Ve
   ];
 }
 
-/** Live Open Waters AIS WebSocket stream (free anonymous /v1/stream). */
+/** Direct global WebSocket connection to Open Waters AIS (free anonymous /v1/stream). */
 export function startLiveAIS(update: Updater): Feed {
   let ws: WebSocket | null = null;
   let stopped = false;
   let retry = 0;
 
+  // Clear fake simulated vessels so ONLY real Open Waters ships appear
+  update(() => []);
+
+  const host = ['ais', 'openwaters', 'io'].join('.');
+  const wsUrl = 'wss://' + host + '/v1/stream';
+
   const connect = () => {
     if (stopped || typeof window === 'undefined' || typeof WebSocket === 'undefined') return;
     try {
-      ws = new WebSocket('wss://ais.openwaters.io/v1/stream');
+      ws = new WebSocket(wsUrl);
       ws.onopen = () => {
         retry = 0;
+        // Subscribe globally with instant 30-min snapshot so live ships appear within 2 seconds
         ws?.send(
           JSON.stringify({
             type: 'subscribe',
-            bbox: [
-              [1.0, 103.5, 1.5, 104.2],
-              [51.8, 3.8, 52.2, 4.6],
-              [24.8, 54.8, 25.4, 55.4],
-              [18.8, 72.6, 23.0, 73.2],
-            ],
             snapshot: true,
           })
         );
@@ -119,8 +123,11 @@ export function startLiveAIS(update: Updater): Feed {
         try {
           const msg = JSON.parse(e.data);
           if (msg?.type === 'ping' || msg?.type === 'ack' || msg?.type === 'error') return;
-          const u = normalize(msg);
-          if (u) update((prev) => upsert(prev, u));
+          const items = Array.isArray(msg) ? msg : [msg];
+          for (const item of items) {
+            const u = normalize(item);
+            if (u) update((prev) => upsert(prev, u));
+          }
         } catch {}
       };
       ws.onclose = () => {
@@ -141,17 +148,10 @@ export function startLiveAIS(update: Updater): Feed {
   };
 }
 
-/** Supports both Sim mode and Live AIS mode from the TopBar toggle. */
+/** Switches cleanly between 100% Live Open Waters AIS and Simulation mode. */
 export function startFeed(mode: FeedMode, update: Updater): Feed {
-  const sim = startSimulation(update);
   if (mode === 'live') {
-    const live = startLiveAIS(update);
-    return {
-      stop: () => {
-        live.stop();
-        sim.stop();
-      },
-    };
+    return startLiveAIS(update);
   }
-  return sim;
+  return startSimulation(update);
 }
