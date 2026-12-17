@@ -15,7 +15,7 @@ export default function RadarApp() {
   const [portId, setPortId] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [alertFor, setAlertFor] = useState<AlertTarget | null>(null);
-  const [mode, setMode] = useState<FeedMode>('sim');
+  const [mode, setMode] = useState<FeedMode>('live');
   const [fly, setFly] = useState<{ c: [number, number]; z: number; n: number } | null>(null);
   const [note, setNote] = useState('');
 
