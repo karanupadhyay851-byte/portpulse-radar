@@ -24,9 +24,9 @@ const routesFC = {
 };
 const pctColor = (n: number) => (n >= 75 ? '#ef4444' : n >= 50 ? '#f59e0b' : '#10b981');
 
-// Build full CARTO Dark Matter subdomain URLs dynamically so continents & ocean tiles load reliably
-const CARTO_TILES = ['a', 'b', 'c'].map(
-  (sub) => `https://${sub}.basemaps.` + `https://cartocdn.com{z}/{x}/{y}@2x.png`
+// Construct clean CARTO Dark Matter raster tile URLs without double-protocol bugs
+const CARTO_TILES = ['a', 'b', 'c'].map((sub) =>
+  ['https:', '', `${sub}.basemaps.cartocdn.com`, 'dark_all', '{z}', '{x}', '{y}@2x.png'].join('/')
 );
 
 const OCEAN_STYLE: maplibregl.StyleSpecification = {
@@ -36,7 +36,7 @@ const OCEAN_STYLE: maplibregl.StyleSpecification = {
       type: 'raster',
       tiles: CARTO_TILES,
       tileSize: 256,
-      attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+      attribution: 'OpenStreetMap contributors, CARTO',
     },
   },
   layers: [
