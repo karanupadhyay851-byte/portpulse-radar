@@ -14,18 +14,19 @@ export function startSimulation(update: Updater, intervalMs = 2000): Feed {
 
 export function normalize(m: any): (Partial<Vessel> & { imo: string }) | null {
   try {
-    const d = m?.decoded ?? m?.data ?? m;
-    const rawId = d?.mmsi ?? d?.imo ?? m?.mmsi;
-    const lat = Number(d?.lat ?? d?.latitude);
-    const lon = Number(d?.lon ?? d?.lng ?? d?.longitude);
+    const geom = m?.geometry?.coordinates;
+    const d = m?.properties ?? m?.decoded ?? m?.data ?? m?.position ?? m;
+    const rawId = d?.mmsi ?? d?.imo ?? m?.mmsi ?? m?.id;
+    const lat = Number(Array.isArray(geom) ? geom[1] : (d?.lat ?? d?.latitude ?? m?.lat));
+    const lon = Number(Array.isArray(geom) ? geom[0] : (d?.lon ?? d?.lng ?? d?.longitude ?? m?.lon ?? m?.lng));
     if (!rawId || !Number.isFinite(lat) || !Number.isFinite(lon)) return null;
     if (lat === 0 && lon === 0) return null;
 
     const imo = String(rawId).trim();
-    const rawName = (d?.name ?? d?.shipname ?? d?.vessel_name ?? '').toString().trim();
-    const rawDest = (d?.destination ?? '').toString().trim();
-    const sog = Number(d?.sog ?? d?.speed);
-    const cog = Number(d?.cog ?? d?.heading);
+    const rawName = (d?.name ?? d?.shipname ?? d?.vessel_name ?? m?.name ?? '').toString().trim();
+    const rawDest = (d?.destination ?? m?.destination ?? '').toString().trim();
+    const sog = Number(d?.sog ?? d?.speed ?? m?.sog);
+    const cog = Number(d?.cog ?? d?.heading ?? m?.cog);
 
     return {
       imo,
@@ -60,7 +61,7 @@ export function upsert(prev: Vessel[], u: Partial<Vessel> & { imo: string }): Ve
     return next;
   }
 
-  const base = prev.length >= 800 ? prev.slice(prev.length - 799) : prev;
+  const base = prev.length >= 1000 ? prev.slice(prev.length - 999) : prev;
   const defaultBand: [number, number] = [Number(0), Number(30)];
   return [
     ...base,
@@ -90,6 +91,15 @@ export function upsert(prev: Vessel[], u: Partial<Vessel> & { imo: string }): Ve
   ];
 }
 
+// 5 port regions within Open Waters' free 10x10 degree limit
+const PORT_BOXES = [
+  '51.5,3.5,52.5,5.0',     // Rotterdam & North Sea (very high live coverage)
+  '1.0,103.5,1.6,104.3',   // Singapore Strait
+  '58.5,9.5,60.5,11.5',    // Oslo / Nordic Coastal Feed (24/7 government AIS)
+  '24.5,54.5,26.0,56.5',   // Jebel Ali / Strait of Hormuz
+  '18.5,72.0,23.2,73.5',   // Mundra & JNPT Corridor
+];
+
 export function startLiveAIS(update: Updater): Feed {
   let ws: WebSocket | null = null;
   let stopped = false;
@@ -98,25 +108,73 @@ export function startLiveAIS(update: Updater): Feed {
   update(() => []);
 
   const host = ['ais', 'openwaters', 'io'].join('.');
+  const baseHttp = 'https://' + host + '/v1/vessels';
   const wsUrl = 'wss://' + host + '/v1/stream';
 
+  const ingest = (payload: any) => {
+    const list = Array.isArray(payload)
+      ? payload
+      : Array.isArray(payload?.features)
+      ? payload.features
+      : Array.isArray(payload?.vessels)
+      ? payload.vessels
+      : Array.isArray(payload?.data)
+      ? payload.data
+      : [payload];
+
+    const updates: (Partial<Vessel> & { imo: string })[] = [];
+    for (const item of list) {
+      const u = normalize(item);
+      if (u) updates.push(u);
+    }
+    if (updates.length > 0) {
+      update((prev) => {
+        let next = prev;
+        for (const u of updates) next = upsert(next, u);
+        return next;
+      });
+    }
+  };
+
+  // 1. Fetch instant GeoJSON snapshots for all 5 port boxes using Open Waters' documented ?bbox= syntax
+  const pullSnapshots = async () => {
+    for (const box of PORT_BOXES) {
+      if (stopped) return;
+      try {
+        const res = await fetch(`${baseHttp}?bbox=${box}&max_age=60m`);
+        if (res.ok) ingest(await res.json());
+      } catch {}
+    }
+  };
+  pullSnapshots();
+  const pollId = setInterval(pullSnapshots, 20000);
+
+  // 2. Live WebSocket stream with valid ~2x2 degree port bounding boxes
   const connect = () => {
     if (stopped || typeof window === 'undefined' || typeof WebSocket === 'undefined') return;
     try {
       ws = new WebSocket(wsUrl);
       ws.onopen = () => {
         retry = 0;
-        ws?.send(JSON.stringify({ type: 'subscribe', snapshot: true }));
+        ws?.send(
+          JSON.stringify({
+            type: 'subscribe',
+            bbox: [
+              [51.5, 3.5, 52.5, 5.0],
+              [1.0, 103.5, 1.6, 104.3],
+              [58.5, 9.5, 60.5, 11.5],
+              [24.5, 54.5, 26.0, 56.5],
+              [18.5, 72.0, 23.2, 73.5],
+            ],
+            snapshot: true,
+          })
+        );
       };
       ws.onmessage = (e) => {
         try {
           const msg = JSON.parse(e.data);
           if (msg?.type === 'ping' || msg?.type === 'ack' || msg?.type === 'error') return;
-          const items = Array.isArray(msg) ? msg : [msg];
-          for (const item of items) {
-            const u = normalize(item);
-            if (u) update((prev) => upsert(prev, u));
-          }
+          ingest(msg);
         } catch {}
       };
       ws.onclose = () => {
@@ -132,6 +190,7 @@ export function startLiveAIS(update: Updater): Feed {
   return {
     stop: () => {
       stopped = true;
+      clearInterval(pollId);
       try { ws?.close(); } catch {}
     },
   };
