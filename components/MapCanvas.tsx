@@ -24,32 +24,33 @@ const routesFC = {
 };
 const pctColor = (n: number) => (n >= 75 ? '#ef4444' : n >= 50 ? '#f59e0b' : '#10b981');
 
-// Construct clean CARTO Dark Matter raster tile URLs without double-protocol bugs
-const CARTO_TILES = ['a', 'b', 'c'].map((sub) =>
-  ['https:', '', `${sub}.basemaps.cartocdn.com`, 'dark_all', '{z}', '{x}', '{y}@2x.png'].join('/')
-);
+// 100% Free, Keyless Esri World Ocean Basemap (Real deep-blue ocean bathymetry & coastlines)
+const HOST = ['server', 'arcgisonline', 'com'].join('.');
+const ESRI_OCEAN_TILE =
+  'https://' + HOST + '/ArcGIS/rest/services/Ocean/World_Ocean_Base/MapServer/tile/{z}/{y}/{x}';
 
 const OCEAN_STYLE: maplibregl.StyleSpecification = {
   version: 8,
   sources: {
-    'carto-dark': {
+    'esri-ocean': {
       type: 'raster',
-      tiles: CARTO_TILES,
+      tiles: [ESRI_OCEAN_TILE],
       tileSize: 256,
-      attribution: 'OpenStreetMap contributors, CARTO',
+      attribution: 'Tiles &copy; Esri &mdash; GEBCO, NOAA, National Geographic',
     },
   },
   layers: [
     {
       id: 'ocean-basemap',
       type: 'raster',
-      source: 'carto-dark',
+      source: 'esri-ocean',
       minzoom: 0,
-      maxzoom: 19,
+      maxzoom: 13,
       paint: {
-        'raster-brightness-min': 0.08,
-        'raster-contrast': 0.22,
-        'raster-saturation': 0.35,
+        'raster-brightness-max': 0.55,
+        'raster-brightness-min': 0.04,
+        'raster-contrast': 0.35,
+        'raster-saturation': 0.4,
       },
     },
   ],
@@ -109,8 +110,8 @@ export default function MapCanvas({ vessels, ports, selected, fly, onSelect, onP
         source: 'routes',
         paint: {
           'line-color': '#38bdf8',
-          'line-opacity': 0.4,
-          'line-width': 1.5,
+          'line-opacity': 0.55,
+          'line-width': 1.6,
           'line-dasharray': [Number(2), Number(3)],
         },
       });
@@ -120,7 +121,7 @@ export default function MapCanvas({ vessels, ports, selected, fly, onSelect, onP
         type: 'circle',
         source: 'ships',
         filter: ['==', ['get', 'status'], 'anchored'],
-        paint: { 'circle-color': '#ef4444', 'circle-radius': 9, 'circle-opacity': 0.5 },
+        paint: { 'circle-color': '#ef4444', 'circle-radius': 9, 'circle-opacity': 0.55 },
       });
       m.addLayer({
         id: 'sel',
@@ -146,7 +147,7 @@ export default function MapCanvas({ vessels, ports, selected, fly, onSelect, onP
           'icon-allow-overlap': true,
           'icon-ignore-placement': true,
         },
-        paint: { 'icon-color': ['get', 'color'], 'icon-halo-color': '#060b14', 'icon-halo-width': 1.4 },
+        paint: { 'icon-color': ['get', 'color'], 'icon-halo-color': '#060b14', 'icon-halo-width': 1.5 },
       });
 
       m.on('click', 'ships', (e) => {
@@ -214,5 +215,5 @@ export default function MapCanvas({ vessels, ports, selected, fly, onSelect, onP
     }
   }, [fly]);
 
-  return <div ref={box} className="absolute inset-0 h-full w-full bg-[#071324]" />;
-}
+  return <div ref={box} className="absolute inset-0 h-full w-full bg-[#07192e]" />;
+                                                                          }
