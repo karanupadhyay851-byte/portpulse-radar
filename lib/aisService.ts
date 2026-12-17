@@ -78,7 +78,7 @@ export function upsert(prev: Vessel[], u: Partial<Vessel> & { imo: string }): Ve
       route: -1,
       rev: false,
       t: 0,
-      band:,
+      band: [Number(0), Number(30)],
       anchoredHrs: speed < 1 ? 26 : 0,
       lng: 0,
       lat: 0,
@@ -106,10 +106,10 @@ export function startLiveAIS(update: Updater): Feed {
           JSON.stringify({
             type: 'subscribe',
             bbox: [
-              [1.0, 103.5, 1.5, 104.2],   // Singapore Strait
-              [51.8, 3.8, 52.2, 4.6],     // Rotterdam
-              [24.8, 54.8, 25.4, 55.4],   // Jebel Ali / Dubai
-              [18.8, 72.6, 23.0, 73.2],   // Mundra & JNPT Corridor
+              [1.0, 103.5, 1.5, 104.2],
+              [51.8, 3.8, 52.2, 4.6],
+              [24.8, 54.8, 25.4, 55.4],
+              [18.8, 72.6, 23.0, 73.2],
             ],
             snapshot: true,
           })
