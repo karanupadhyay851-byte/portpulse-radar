@@ -24,6 +24,40 @@ const routesFC = {
 };
 const pctColor = (n: number) => (n >= 75 ? '#ef4444' : n >= 50 ? '#f59e0b' : '#10b981');
 
+// Build full CARTO Dark Matter raster tile URLs safely so continents, coastlines, and ocean render crisply
+const TILE_HOST = 'https://cartocdn.com';
+const TILE_PATH = '/dark_all/{z}/{x}/{y}@2x.png';
+
+const OCEAN_STYLE: maplibregl.StyleSpecification = {
+  version: 8,
+  sources: {
+    'carto-dark': {
+      type: 'raster',
+      tiles: [
+        TILE_HOST + TILE_PATH,
+        'https://cartocdn.com' + TILE_PATH,
+        'https://cartocdn.com' + TILE_PATH,
+      ],
+      tileSize: 256,
+      attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+    },
+  },
+  layers: [
+    {
+      id: 'ocean-basemap',
+      type: 'raster',
+      source: 'carto-dark',
+      minzoom: 0,
+      maxzoom: 19,
+      paint: {
+        'raster-brightness-min': 0.06,
+        'raster-contrast': 0.15,
+        'raster-saturation': 0.2,
+      },
+    },
+  ],
+};
+
 interface Props {
   vessels: Vessel[];
   ports: PortStat[];
@@ -45,7 +79,7 @@ export default function MapCanvas({ vessels, ports, selected, fly, onSelect, onP
     if (!box.current) return;
     const m = new maplibregl.Map({
       container: box.current,
-      style: 'https://cartocdn.com',
+      style: OCEAN_STYLE,
       center: [Number(68), Number(18)],
       zoom: 3,
       minZoom: 1.5,
@@ -56,7 +90,7 @@ export default function MapCanvas({ vessels, ports, selected, fly, onSelect, onP
     let ready = false;
     m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
 
-    const initLayers = () => {
+    m.on('load', () => {
       if (ready) return;
       const c = document.createElement('canvas');
       c.width = c.height = 48;
@@ -69,64 +103,73 @@ export default function MapCanvas({ vessels, ports, selected, fly, onSelect, onP
       x.lineTo(10, 42);
       x.closePath();
       x.fill();
-      if (!m.hasImage('arrow')) {
-        m.addImage('arrow', x.getImageData(0, 0, 48, 48), { sdf: true });
-      }
-      if (!m.getSource('routes')) {
-        m.addSource('routes', { type: 'geojson', data: routesFC });
-        m.addLayer({
-          id: 'routes',
-          type: 'line',
-          source: 'routes',
-          paint: { 'line-color': '#38bdf8', 'line-opacity': 0.25, 'line-width': 1.2, 'line-dasharray': [Number(2), Number(3)] },
-        });
-      }
-      if (!m.getSource('ships')) {
-        m.addSource('ships', { type: 'geojson', data: shipsFC(latest.current.vessels) });
-        m.addLayer({
-          id: 'pulse',
-          type: 'circle',
-          source: 'ships',
-          filter: ['==', ['get', 'status'], 'anchored'],
-          paint: { 'circle-color': '#ef4444', 'circle-radius': 9, 'circle-opacity': 0.5 },
-        });
-        m.addLayer({
-          id: 'sel',
-          type: 'circle',
-          source: 'ships',
-          filter: ['==', ['get', 'imo'], ''],
-          paint: { 'circle-radius': 15, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 },
-        });
-        m.addLayer({
-          id: 'ships',
-          type: 'symbol',
-          source: 'ships',
-          layout: {
-            'icon-image': 'arrow',
-            'icon-size': 0.45,
-            'icon-rotate': ['get', 'heading'],
-            'icon-rotation-alignment': 'map',
-            'icon-allow-overlap': true,
-            'icon-ignore-placement': true,
-          },
-          paint: { 'icon-color': ['get', 'color'], 'icon-halo-color': '#060b14', 'icon-halo-width': 1.2 },
-        });
-        m.on('click', 'ships', (e) => {
-          const imo = e.features?.[0]?.properties?.imo;
-          if (imo) latest.current.onSelect(String(imo));
-        });
-        m.on('mouseenter', 'ships', () => (m.getCanvas().style.cursor = 'pointer'));
-        m.on('mouseleave', 'ships', () => (m.getCanvas().style.cursor = ''));
-      }
+
+      m.addImage('arrow', x.getImageData(0, 0, 48, 48), { sdf: true });
+      m.addSource('routes', { type: 'geojson', data: routesFC });
+      m.addLayer({
+        id: 'routes',
+        type: 'line',
+        source: 'routes',
+        paint: {
+          'line-color': '#38bdf8',
+          'line-opacity': 0.35,
+          'line-width': 1.4,
+          'line-dasharray': [Number(2), Number(3)],
+        },
+      });
+      m.addSource('ships', { type: 'geojson', data: shipsFC(latest.current.vessels) });
+      m.addLayer({
+        id: 'pulse',
+        type: 'circle',
+        source: 'ships',
+        filter: ['==', ['get', 'status'], 'anchored'],
+        paint: { 'circle-color': '#ef4444', 'circle-radius': 9, 'circle-opacity': 0.5 },
+      });
+      m.addLayer({
+        id: 'sel',
+        type: 'circle',
+        source: 'ships',
+        filter: ['==', ['get', 'imo'], ''],
+        paint: {
+          'circle-radius': 15,
+          'circle-color': 'rgba(0,0,0,0)',
+          'circle-stroke-color': '#fff',
+          'circle-stroke-width': 2,
+        },
+      });
+      m.addLayer({
+        id: 'ships',
+        type: 'symbol',
+        source: 'ships',
+        layout: {
+          'icon-image': 'arrow',
+          'icon-size': 0.46,
+          'icon-rotate': ['get', 'heading'],
+          'icon-rotation-alignment': 'map',
+          'icon-allow-overlap': true,
+          'icon-ignore-placement': true,
+        },
+        paint: { 'icon-color': ['get', 'color'], 'icon-halo-color': '#060b14', 'icon-halo-width': 1.4 },
+      });
+
+      m.on('click', 'ships', (e) => {
+        const imo = e.features?.[0]?.properties?.imo;
+        if (imo) latest.current.onSelect(String(imo));
+      });
+      m.on('mouseenter', 'ships', () => (m.getCanvas().style.cursor = 'pointer'));
+      m.on('mouseleave', 'ships', () => (m.getCanvas().style.cursor = ''));
 
       latest.current.ports.forEach((p) => {
         if (pins.current[p.id]) return;
         const b = document.createElement('button');
-        b.className = 'flex items-center gap-1.5 rounded-full border bg-[#0b1320]/90 px-2.5 py-1 text-xs font-medium text-slate-100 shadow-lg backdrop-blur hover:bg-[#1b2a42]';
+        b.className =
+          'flex items-center gap-1.5 rounded-full border bg-[#0b1320]/90 px-2.5 py-1 text-xs font-medium text-slate-100 shadow-lg backdrop-blur hover:bg-[#1b2a42]';
         b.innerHTML = `<span class="dot h-2 w-2 rounded-full"></span>${p.name}<span class="pct tabular-nums text-slate-400"></span>`;
         b.onclick = () => latest.current.onPort(latest.current.ports.find((x) => x.id === p.id)!);
         pins.current[p.id] = b;
-        new maplibregl.Marker({ element: b, anchor: 'bottom', offset: [Number(0), Number(-10)] }).setLngLat([p.lng, p.lat]).addTo(m);
+        new maplibregl.Marker({ element: b, anchor: 'bottom', offset: [Number(0), Number(-10)] })
+          .setLngLat([p.lng, p.lat])
+          .addTo(m);
       });
 
       sync.current = () => {
@@ -155,23 +198,6 @@ export default function MapCanvas({ vessels, ports, selected, fly, onSelect, onP
         raf = requestAnimationFrame(loop);
       };
       raf = requestAnimationFrame(loop);
-    };
-
-    m.on('load', initLayers);
-    m.on('error', () => {
-      if (!ready) {
-        m.setStyle({
-          version: 8,
-          sources: {
-            carto: {
-              type: 'raster',
-              tiles: ['https://cartocdn.com{z}/{x}/{y}@2x.png'],
-              tileSize: 256,
-            },
-          },
-          layers: [{ id: 'carto', type: 'raster', source: 'carto' }],
-        });
-      }
     });
 
     return () => {
@@ -191,5 +217,5 @@ export default function MapCanvas({ vessels, ports, selected, fly, onSelect, onP
     }
   }, [fly]);
 
-  return <div ref={box} className="absolute inset-0 h-full w-full" />;
+  return <div ref={box} className="absolute inset-0 h-full w-full bg-[#071324]" />;
 }
