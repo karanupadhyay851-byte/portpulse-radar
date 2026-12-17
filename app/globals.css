@@ -1,0 +1,12 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+html, body { height: 100%; margin: 0; background: #060b14; color: #e2e8f0; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
+.maplibregl-ctrl-group { background: #111c2e !important; border: 1px solid #1b2a42; }
+.maplibregl-ctrl-group button .maplibregl-ctrl-icon { filter: invert(1); }
+.maplibregl-ctrl-attrib { background: rgba(6,11,20,.7) !important; color: #94a3b8 !important; }
+.maplibregl-ctrl-attrib a { color: #94a3b8 !important; }
+.scroll-thin::-webkit-scrollbar { width: 6px; }
+.scroll-thin::-webkit-scrollbar-thumb { background: #1b2a42; border-radius: 3px; }
+@keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .ticker-track { animation: none !important; } }
