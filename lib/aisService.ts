@@ -7,13 +7,11 @@ export interface Feed { stop: () => void }
 
 export const LIVE_CONFIGURED = true;
 
-/** Simulation engine: moves simulated vessels on a 2 second cadence. */
 export function startSimulation(update: Updater, intervalMs = 2000): Feed {
   const id = setInterval(() => update(tick), intervalMs);
   return { stop: () => clearInterval(id) };
 }
 
-/** Map one raw Open Waters v1 AIS message to a partial vessel update. */
 export function normalize(m: any): (Partial<Vessel> & { imo: string }) | null {
   try {
     const d = m?.decoded ?? m?.data ?? m;
@@ -43,7 +41,6 @@ export function normalize(m: any): (Partial<Vessel> & { imo: string }) | null {
   }
 }
 
-/** Merge a live update into the list; unknown vessels are added with safe string defaults. */
 export function upsert(prev: Vessel[], u: Partial<Vessel> & { imo: string }): Vessel[] {
   const i = prev.findIndex((v) => v.imo === u.imo);
   const speed = typeof u.speed === 'number' ? u.speed : 0;
@@ -63,8 +60,8 @@ export function upsert(prev: Vessel[], u: Partial<Vessel> & { imo: string }): Ve
     return next;
   }
 
-  // Keep memory fast on mobile by capping live vessels at 800
   const base = prev.length >= 800 ? prev.slice(prev.length - 799) : prev;
+  const defaultBand: [number, number] = [Number(0), Number(30)];
   return [
     ...base,
     {
@@ -81,7 +78,7 @@ export function upsert(prev: Vessel[], u: Partial<Vessel> & { imo: string }): Ve
       route: -1,
       rev: false,
       t: 0,
-      band: [Number(0), Number(30)],
+      band: defaultBand,
       anchoredHrs: speed < 1 ? 26 : 0,
       lng: 0,
       lat: 0,
@@ -93,13 +90,11 @@ export function upsert(prev: Vessel[], u: Partial<Vessel> & { imo: string }): Ve
   ];
 }
 
-/** Direct global WebSocket connection to Open Waters AIS (free anonymous /v1/stream). */
 export function startLiveAIS(update: Updater): Feed {
   let ws: WebSocket | null = null;
   let stopped = false;
   let retry = 0;
 
-  // Clear fake simulated vessels so ONLY real Open Waters ships appear
   update(() => []);
 
   const host = ['ais', 'openwaters', 'io'].join('.');
@@ -111,13 +106,7 @@ export function startLiveAIS(update: Updater): Feed {
       ws = new WebSocket(wsUrl);
       ws.onopen = () => {
         retry = 0;
-        // Subscribe globally with instant 30-min snapshot so live ships appear within 2 seconds
-        ws?.send(
-          JSON.stringify({
-            type: 'subscribe',
-            snapshot: true,
-          })
-        );
+        ws?.send(JSON.stringify({ type: 'subscribe', snapshot: true }));
       };
       ws.onmessage = (e) => {
         try {
@@ -148,7 +137,6 @@ export function startLiveAIS(update: Updater): Feed {
   };
 }
 
-/** Switches cleanly between 100% Live Open Waters AIS and Simulation mode. */
 export function startFeed(mode: FeedMode, update: Updater): Feed {
   if (mode === 'live') {
     return startLiveAIS(update);
