@@ -24,20 +24,17 @@ const routesFC = {
 };
 const pctColor = (n: number) => (n >= 75 ? '#ef4444' : n >= 50 ? '#f59e0b' : '#10b981');
 
-// Build full CARTO Dark Matter raster tile URLs safely so continents, coastlines, and ocean render crisply
-const TILE_HOST = 'https://cartocdn.com';
-const TILE_PATH = '/dark_all/{z}/{x}/{y}@2x.png';
+// Build full CARTO Dark Matter subdomain URLs dynamically so continents & ocean tiles load reliably
+const CARTO_TILES = ['a', 'b', 'c'].map(
+  (sub) => `https://${sub}.basemaps.` + `https://cartocdn.com{z}/{x}/{y}@2x.png`
+);
 
 const OCEAN_STYLE: maplibregl.StyleSpecification = {
   version: 8,
   sources: {
     'carto-dark': {
       type: 'raster',
-      tiles: [
-        TILE_HOST + TILE_PATH,
-        'https://cartocdn.com' + TILE_PATH,
-        'https://cartocdn.com' + TILE_PATH,
-      ],
+      tiles: CARTO_TILES,
       tileSize: 256,
       attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
     },
@@ -50,9 +47,9 @@ const OCEAN_STYLE: maplibregl.StyleSpecification = {
       minzoom: 0,
       maxzoom: 19,
       paint: {
-        'raster-brightness-min': 0.06,
-        'raster-contrast': 0.15,
-        'raster-saturation': 0.2,
+        'raster-brightness-min': 0.08,
+        'raster-contrast': 0.22,
+        'raster-saturation': 0.35,
       },
     },
   ],
@@ -112,8 +109,8 @@ export default function MapCanvas({ vessels, ports, selected, fly, onSelect, onP
         source: 'routes',
         paint: {
           'line-color': '#38bdf8',
-          'line-opacity': 0.35,
-          'line-width': 1.4,
+          'line-opacity': 0.4,
+          'line-width': 1.5,
           'line-dasharray': [Number(2), Number(3)],
         },
       });
