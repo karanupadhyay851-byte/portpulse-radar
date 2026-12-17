@@ -1,5 +1,4 @@
-
-      'use client';
+'use client';
 import { useEffect, useMemo, useState } from 'react';
 import { LIVE_CONFIGURED, startFeed, type FeedMode } from '@/lib/aisService';
 import { computePorts, seedVessels } from '@/lib/simulation';
@@ -40,10 +39,11 @@ export default function RadarApp() {
     <main className="relative h-screen w-screen overflow-hidden bg-ink-950">
       <MapCanvas vessels={visible} ports={ports} selected={selected} fly={fly} onSelect={select} onPort={jump} />
       <TopBar query={query} setQuery={setQuery} vessels={vessels} shown={visible.length} ports={ports} onJump={jump} mode={mode} onToggleMode={toggleMode} />
-      <PortPanel ports={ports} activeId={portId} onPick={jump} onClear={() => { setPortId(null); setFly({ c:, z: 3, n: Date.now() }); }} />
+      <PortPanel ports={ports} activeId={portId} onPick={jump} onClear={() => { setPortId(null); setFly({ c: [Number(70), Number(18)], z: 3, n: Date.now() }); }} />
       <VesselDrawer vessel={vessel} onClose={() => setSelected(null)} onAlert={(t) => setAlertFor(t)} />
       {alertFor && <AlertModal target={alertFor} onClose={() => setAlertFor(null)} />}
       {note && <div className="absolute bottom-6 left-1/2 -translate-x-1/2 rounded-lg border border-amber-500/40 bg-ink-900/95 px-4 py-2 text-sm text-amber-200">{note}</div>}
     </main>
   );
 }
+
