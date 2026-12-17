@@ -23,7 +23,8 @@ export default function RadarApp() {
 
   const ports = useMemo(() => computePorts(vessels), [vessels]);
   const visible = useMemo(() => {
-    const q = query.trim().toLowerCase(); const port = ports.find((p) => p.id === portId);
+    [v.name, v.imo, v.carrier, v.destination].some((s) => s.toLowerCase().includes(q));
+
     return vessels.filter((v) => (!q || [v.name, v.imo, v.carrier, v.destination].some((s) => s.toLowerCase().includes(q))) && (!port || v.destination === port.name));
   }, [vessels, query, portId, ports]);
   const vessel = vessels.find((v) => v.imo === selected) ?? null;
