@@ -36,6 +36,7 @@ const OCEAN_STYLE: maplibregl.StyleSpecification = {
       type: 'raster',
       tiles: [ESRI_OCEAN_TILE],
       tileSize: 256,
+      maxzoom: 8,
       attribution: 'Tiles &copy; Esri &mdash; GEBCO, NOAA, National Geographic',
     },
   },
