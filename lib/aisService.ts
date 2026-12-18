@@ -1,4 +1,3 @@
-import { PORTS } from './data';
 import { tick } from './simulation';
 import type { Vessel } from './types';
 
@@ -18,28 +17,53 @@ interface SeaZone {
   bbox: [number, number, number, number];
 }
 
-// Automatically includes all 46 ports across India, USA, Asia, Arabia, Europe, Australia & New Zealand
-// plus major open-water shipping corridors
+// Complete 39-zone network: All 25 Global Container Ports + 14 Open-Water Shipping Lanes
 const SEA_ZONES: SeaZone[] = [
-  ...PORTS.map((p) => ({
-    name: p.name,
-    bbox: [
-      Number((p.lat - 0.45).toFixed(2)),
-      Number((p.lng - 0.55).toFixed(2)),
-      Number((p.lat + 0.45).toFixed(2)),
-      Number((p.lng + 0.55).toFixed(2)),
-    ] as [number, number, number, number],
-  })),
+  // --- 14 OPEN-WATER SHIPPING LANES (Moving green & amber transit vessels) ---
   { name: 'English Channel & North Sea', bbox: [49.5, -4.5, 55.5, 5.5] },
+  { name: 'Norwegian & North Atlantic Lane', bbox: [57.5, 3.0, 64.5, 11.5] },
+  { name: 'Baltic Sea Corridor', bbox: [54.0, 10.5, 60.5, 20.5] },
+  { name: 'Strait of Gibraltar & West Med', bbox: [35.2, -6.5, 41.0, 2.5] },
+  { name: 'Central Mediterranean Lane', bbox: [35.5, 11.0, 41.5, 19.5] },
+  { name: 'Aegean & East Med Lane', bbox: [34.5, 22.5, 40.5, 30.5] },
   { name: 'Strait of Malacca & Andaman', bbox: [0.8, 98.5, 6.5, 104.5] },
+  { name: 'South China Sea Lane', bbox: [18.0, 111.0, 24.5, 119.5] },
   { name: 'East China Sea & Korea Strait', bbox: [29.5, 121.0, 36.0, 130.0] },
+  { name: 'Pacific Japan Coast Lane', bbox: [32.5, 134.0, 38.0, 142.0] },
   { name: 'US East Coast Atlantic Lane', bbox: [31.5, -81.5, 41.5, -71.5] },
   { name: 'US West Coast Pacific Lane', bbox: [32.5, -123.5, 38.5, -117.0] },
-  { name: 'Tasman & Bass Strait Lane', bbox: [-38.5, 144.0, -33.2, 154.0] },
+  { name: 'Arabian Sea & Gulf of Oman', bbox: [22.0, 54.5, 26.5, 62.5] },
+  { name: 'Indian West Coast Corridor', bbox: [15.5, 69.0, 23.2, 74.0] },
+
+  // --- ALL 25 GLOBAL CONTAINER PORTS ---
+  { name: 'Mundra', bbox: [22.4, 69.2, 23.1, 70.1] },
+  { name: 'JNPT', bbox: [18.6, 72.5, 19.3, 73.1] },
+  { name: 'Colombo', bbox: [6.7, 79.6, 7.2, 80.1] },
+  { name: 'Singapore', bbox: [1.0, 103.5, 1.6, 104.3] },
+  { name: 'Port Klang', bbox: [2.7, 101.0, 3.3, 101.6] },
+  { name: 'Shanghai', bbox: [30.4, 121.6, 31.6, 122.6] },
+  { name: 'Ningbo', bbox: [29.6, 121.7, 30.2, 122.4] },
+  { name: 'Hong Kong', bbox: [22.0, 113.8, 22.6, 114.5] },
+  { name: 'Busan', bbox: [34.8, 128.8, 35.3, 129.4] },
+  { name: 'Tokyo Bay', bbox: [35.1, 139.5, 35.7, 140.2] },
+  { name: 'Jebel Ali', bbox: [24.8, 54.8, 25.4, 55.5] },
+  { name: 'Salalah', bbox: [16.7, 53.8, 17.2, 54.3] },
+  { name: 'Jeddah', bbox: [21.2, 38.8, 21.8, 39.4] },
+  { name: 'Suez / Port Said', bbox: [29.7, 32.1, 31.5, 32.7] },
+  { name: 'Rotterdam', bbox: [51.7, 3.7, 52.3, 4.6] },
+  { name: 'Antwerp', bbox: [51.1, 3.9, 51.5, 4.5] },
+  { name: 'Hamburg', bbox: [53.4, 9.5, 53.9, 10.2] },
+  { name: 'Felixstowe', bbox: [51.8, 1.1, 52.2, 1.6] },
+  { name: 'Tangier / Algeciras', bbox: [35.7, -5.9, 36.3, -5.2] },
+  { name: 'Piraeus', bbox: [37.7, 23.3, 38.1, 23.8] },
+  { name: 'LA / Long Beach', bbox: [33.5, -118.5, 33.9, -118.0] },
+  { name: 'New York / Newark', bbox: [40.4, -74.3, 40.8, -73.8] },
+  { name: 'Savannah', bbox: [31.8, -81.2, 32.2, -80.7] },
+  { name: 'Santos', bbox: [-24.2, -46.5, -23.8, -46.1] },
+  { name: 'Durban', bbox: [-30.0, 30.8, -29.7, 31.3] },
 ];
 
-const getOpenWatersBase = () => 'https://' + ['ais', 'openwaters', 'io'].join('.') + '/v1/vessels';
-
+/** Advances moving live vessels smoothly along their real heading/speed between AIS pings. */
 function stepLiveVessels(prev: Vessel[], dtSec = 2): Vessel[] {
   let changed = false;
   const next = prev.map((v) => {
@@ -104,7 +128,7 @@ export function upsert(prev: Vessel[], u: Partial<Vessel> & { imo: string }): Ve
     return next;
   }
 
-  const base = prev.length >= 4500 ? prev.slice(prev.length - 4499) : prev;
+  const base = prev.length >= 3500 ? prev.slice(prev.length - 3499) : prev;
   const defaultBand: [number, number] = [Number(0), Number(30)];
   return [
     ...base,
@@ -134,76 +158,6 @@ export function upsert(prev: Vessel[], u: Partial<Vessel> & { imo: string }): Ve
   ];
 }
 
-function parseList(payload: any): any[] {
-  if (Array.isArray(payload)) return payload;
-  if (Array.isArray(payload?.features)) return payload.features;
-  if (Array.isArray(payload?.vessels)) return payload.vessels;
-  if (Array.isArray(payload?.data)) return payload.data;
-  return payload ? [payload] : [];
-}
-
-export async function fetchVesselsInBounds(
-  minLat: number,
-  minLon: number,
-  maxLat: number,
-  maxLon: number,
-  update: Updater
-): Promise<number> {
-  const cLat = (minLat + maxLat) / 2;
-  const cLon = (minLon + maxLon) / 2;
-  const halfLat = Math.min(4.5, Math.abs(maxLat - minLat) / 2);
-  const halfLon = Math.min(4.5, Math.abs(maxLon - minLon) / 2);
-  const box = `${(cLat - halfLat).toFixed(3)},${(cLon - halfLon).toFixed(3)},${(cLat + halfLat).toFixed(3)},${(cLon + halfLon).toFixed(3)}`;
-
-  try {
-    const res = await fetch(`${getOpenWatersBase()}?bbox=${box}&max_age=60m`);
-    if (!res.ok) return 0;
-    const list = parseList(await res.json());
-    const updates: (Partial<Vessel> & { imo: string })[] = [];
-    for (const item of list) {
-      const u = normalize(item, 'Regional Port');
-      if (u) updates.push(u);
-    }
-    if (updates.length > 0) {
-      update((prev) => {
-        let next = prev;
-        for (const u of updates) next = upsert(next, u);
-        return next;
-      });
-    }
-    return updates.length;
-  } catch {
-    return 0;
-  }
-}
-
-export async function findVesselById(rawQuery: string, update: Updater): Promise<Vessel | null> {
-  const digits = rawQuery.replace(/\D/g, '');
-  if (digits.length < 6) return null;
-  const base = getOpenWatersBase();
-
-  for (const param of ['mmsi', 'imo']) {
-    try {
-      const res = await fetch(`${base}?${param}=${digits}&max_age=24h`);
-      if (!res.ok) continue;
-      const list = parseList(await res.json());
-      for (const item of list) {
-        const u = normalize(item);
-        if (u) {
-          let found: Vessel | null = null;
-          update((prev) => {
-            const next = upsert(prev, u);
-            found = next.find((v) => v.imo === u.imo) ?? null;
-            return next;
-          });
-          if (found) return found;
-        }
-      }
-    } catch {}
-  }
-  return null;
-}
-
 export function startLiveAIS(update: Updater): Feed {
   let ws: WebSocket | null = null;
   let stopped = false;
@@ -211,11 +165,21 @@ export function startLiveAIS(update: Updater): Feed {
 
   update(() => []);
 
-  const baseHttp = getOpenWatersBase();
-  const wsUrl = 'wss://' + ['ais', 'openwaters', 'io'].join('.') + '/v1/stream';
+  const host = ['ais', 'openwaters', 'io'].join('.');
+  const baseHttp = 'https://' + host + '/v1/vessels';
+  const wsUrl = 'wss://' + host + '/v1/stream';
 
   const ingest = (payload: any, fallbackZone?: string) => {
-    const list = parseList(payload);
+    const list = Array.isArray(payload)
+      ? payload
+      : Array.isArray(payload?.features)
+      ? payload.features
+      : Array.isArray(payload?.vessels)
+      ? payload.vessels
+      : Array.isArray(payload?.data)
+      ? payload.data
+      : [payload];
+
     const updates: (Partial<Vessel> & { imo: string })[] = [];
     for (const item of list) {
       const u = normalize(item, fallbackZone);
@@ -230,10 +194,12 @@ export function startLiveAIS(update: Updater): Feed {
     }
   };
 
+  // Smoothly move transit vessels every 2s using their real speed & heading
   const glideId = setInterval(() => {
     if (!stopped) update((prev) => stepLiveVessels(prev, 2));
   }, 2000);
 
+  // Pull all 39 zones in gentle staggered batches of 3 every 45s (stays well under 120 req/min)
   const pullSnapshots = async () => {
     for (let i = 0; i < SEA_ZONES.length; i += 3) {
       if (stopped) return;
@@ -247,11 +213,11 @@ export function startLiveAIS(update: Updater): Feed {
           } catch {}
         })
       );
-      await new Promise((r) => setTimeout(r, 450));
+      await new Promise((r) => setTimeout(r, 400));
     }
   };
   pullSnapshots();
-  const pollId = setInterval(pullSnapshots, 55000);
+  const pollId = setInterval(pullSnapshots, 45000);
 
   const connect = () => {
     if (stopped || typeof window === 'undefined' || typeof WebSocket === 'undefined') return;
@@ -262,7 +228,7 @@ export function startLiveAIS(update: Updater): Feed {
         ws?.send(
           JSON.stringify({
             type: 'subscribe',
-            bbox: SEA_ZONES.slice(0, 25).map((z) => z.bbox),
+            bbox: SEA_ZONES.map((z) => z.bbox),
             snapshot: true,
           })
         );
@@ -295,6 +261,8 @@ export function startLiveAIS(update: Updater): Feed {
 }
 
 export function startFeed(mode: FeedMode, update: Updater): Feed {
-  if (mode === 'live') return startLiveAIS(update);
+  if (mode === 'live') {
+    return startLiveAIS(update);
+  }
   return startSimulation(update);
 }
