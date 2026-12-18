@@ -8,6 +8,15 @@ export interface PortDef {
   baseWaitHrs: number;
 }
 
+export const FLAGS = ['Panama', 'Liberia', 'Marshall Islands', 'Singapore', 'Hong Kong', 'Malta', 'Bahamas', 'Denmark'];
+export const CARRIERS = ['Maersk', 'MSC', 'CMA CGM', 'COSCO', 'Hapag-Lloyd', 'ONE', 'Evergreen', 'Yang Ming'];
+export const NAMES = [
+  'MSC Irina', 'Ever Ace', 'Madrid Maersk', 'CMA CGM Jacques Saade', 'COSCO Shipping Universe',
+  'HMM Algeciras', 'ONE Apus', 'Hapag-Lloyd Berlin Express', 'MSC Tessa', 'Ever Alot',
+  'Maersk Mc-Kinney Moller', 'CMA CGM Marco Polo', 'OOCL Hong Kong', 'YM Wish', 'MOL Triumph',
+  'MSC Gulsun', 'Ever Given', 'Munich Maersk', 'COSCO Taurus', 'ONE Commitment',
+];
+
 export const PORTS: PortDef[] = [
   { id: 'mundra', name: 'Mundra', country: 'India', region: 'India', lat: 22.74, lng: 69.7, baseWaitHrs: 38 },
   { id: 'jnpt', name: 'Nhava Sheva (JNPT)', country: 'India', region: 'India', lat: 18.95, lng: 72.95, baseWaitHrs: 26 },
