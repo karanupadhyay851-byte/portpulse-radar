@@ -133,7 +133,7 @@ export default function VesselDrawer({ vessel, onClose, onAlert }: Props) {
       </div>
 
       <div className="mt-auto border-t border-ink-700 p-4">
-        <button onClick={() => onAlert({ kind: 'vessel', id: vessel.imo, label: `${vessel.name} (${vessel.imo})` })} className="flex w-full items-center justify-center gap-2 rounded-xl bg-cyan-500 px-4 py-3 text-sm font-semibold text-ink-950 shadow-lg shadow-cyan-500/20 hover:bg-cyan-400">
+        <button onClick={() => onAlert({ type: 'vessel', name: `${vessel.name} (${vessel.imo})`, imo: vessel.imo } as any)} className="flex w-full items-center justify-center gap-2 rounded-xl bg-cyan-500 px-4 py-3 text-sm font-semibold text-ink-950 shadow-lg shadow-cyan-500/20 hover:bg-cyan-400">
           <Bell className="h-4 w-4" />
           Set Free Delay & Arrival Alert
         </button>
