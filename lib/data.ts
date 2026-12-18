@@ -1,38 +1,85 @@
-import type { LngLat, Port } from './types';
+export interface PortDef {
+  id: string;
+  name: string;
+  country: string;
+  region: 'India' | 'Arabia' | 'Asia' | 'Europe' | 'USA' | 'Oceania';
+  lat: number;
+  lng: number;
+  baseWaitHrs: number;
+}
 
-export const PORTS: Port[] = [
-  { id: 'mundra', name: 'Mundra', label: 'Mundra', lng: 69.72, lat: 22.74, anchor: [69.4, 22.55], base: 62, trend: 18, wait: 41 },
-  { id: 'jnpt', name: 'JNPT', label: 'Nhava Sheva (JNPT)', lng: 72.95, lat: 18.95, anchor: [72.7, 18.8], base: 54, trend: 11, wait: 30 },
-  { id: 'singapore', name: 'Singapore', label: 'Singapore', lng: 103.82, lat: 1.26, anchor: [104.0, 1.18], base: 48, trend: 6, wait: 22 },
-  { id: 'jebelali', name: 'Jebel Ali', label: 'Jebel Ali', lng: 55.03, lat: 25.01, anchor: [54.9, 25.3], base: 41, trend: -4, wait: 17 },
-  { id: 'rotterdam', name: 'Rotterdam', label: 'Rotterdam', lng: 4.05, lat: 51.95, anchor: [3.55, 52.0], base: 36, trend: 9, wait: 15 },
+export const PORTS: PortDef[] = [
+  // --- INDIA (All Major Container Ports) ---
+  { id: 'mundra', name: 'Mundra', country: 'India', region: 'India', lat: 22.74, lng: 69.7, baseWaitHrs: 38 },
+  { id: 'jnpt', name: 'Nhava Sheva (JNPT)', country: 'India', region: 'India', lat: 18.95, lng: 72.95, baseWaitHrs: 26 },
+  { id: 'kandla', name: 'Kandla (Deendayal)', country: 'India', region: 'India', lat: 23.0, lng: 70.22, baseWaitHrs: 24 },
+  { id: 'pipavav', name: 'Pipavav', country: 'India', region: 'India', lat: 20.91, lng: 71.51, baseWaitHrs: 18 },
+  { id: 'hazira', name: 'Hazira (Surat)', country: 'India', region: 'India', lat: 21.08, lng: 72.62, baseWaitHrs: 20 },
+  { id: 'cochin', name: 'Cochin (Vallarpadam)', country: 'India', region: 'India', lat: 9.97, lng: 76.24, baseWaitHrs: 16 },
+  { id: 'chennai', name: 'Chennai & Ennore', country: 'India', region: 'India', lat: 13.1, lng: 80.3, baseWaitHrs: 28 },
+  { id: 'vizag', name: 'Visakhapatnam', country: 'India', region: 'India', lat: 17.69, lng: 83.29, baseWaitHrs: 21 },
+  { id: 'kolkata', name: 'Kolkata & Haldia', country: 'India', region: 'India', lat: 22.03, lng: 88.08, baseWaitHrs: 32 },
+
+  // --- ARAB COUNTRIES & MIDDLE EAST ---
+  { id: 'jebel-ali', name: 'Jebel Ali (Dubai)', country: 'UAE', region: 'Arabia', lat: 25.01, lng: 55.06, baseWaitHrs: 17 },
+  { id: 'khalifa', name: 'Khalifa Port (Abu Dhabi)', country: 'UAE', region: 'Arabia', lat: 24.81, lng: 54.64, baseWaitHrs: 14 },
+  { id: 'jeddah', name: 'Jeddah Islamic Port', country: 'Saudi Arabia', region: 'Arabia', lat: 21.48, lng: 39.15, baseWaitHrs: 25 },
+  { id: 'dammam', name: 'Dammam (King Abdulaziz)', country: 'Saudi Arabia', region: 'Arabia', lat: 26.52, lng: 50.19, baseWaitHrs: 19 },
+  { id: 'salalah', name: 'Salalah', country: 'Oman', region: 'Arabia', lat: 16.94, lng: 54.0, baseWaitHrs: 15 },
+  { id: 'sohar', name: 'Sohar', country: 'Oman', region: 'Arabia', lat: 24.49, lng: 56.63, baseWaitHrs: 14 },
+  { id: 'hamad', name: 'Hamad Port (Doha)', country: 'Qatar', region: 'Arabia', lat: 25.03, lng: 51.63, baseWaitHrs: 16 },
+  { id: 'shuwaikh', name: 'Shuwaikh (Kuwait)', country: 'Kuwait', region: 'Arabia', lat: 29.36, lng: 47.93, baseWaitHrs: 22 },
+  { id: 'port-said', name: 'Port Said & Suez', country: 'Egypt', region: 'Arabia', lat: 31.25, lng: 32.31, baseWaitHrs: 29 },
+
+  // --- ASIA-PACIFIC ---
+  { id: 'singapore', name: 'Singapore', country: 'Singapore', region: 'Asia', lat: 1.26, lng: 103.82, baseWaitHrs: 24 },
+  { id: 'port-klang', name: 'Port Klang', country: 'Malaysia', region: 'Asia', lat: 3.0, lng: 101.36, baseWaitHrs: 22 },
+  { id: 'colombo', name: 'Colombo', country: 'Sri Lanka', region: 'Asia', lat: 6.95, lng: 79.84, baseWaitHrs: 20 },
+  { id: 'shanghai', name: 'Shanghai (Yangshan)', country: 'China', region: 'Asia', lat: 30.63, lng: 122.06, baseWaitHrs: 31 },
+  { id: 'ningbo', name: 'Ningbo-Zhoushan', country: 'China', region: 'Asia', lat: 29.93, lng: 121.88, baseWaitHrs: 27 },
+  { id: 'shenzhen', name: 'Shenzhen & Hong Kong', country: 'China', region: 'Asia', lat: 22.33, lng: 114.12, baseWaitHrs: 23 },
+  { id: 'busan', name: 'Busan', country: 'South Korea', region: 'Asia', lat: 35.1, lng: 129.04, baseWaitHrs: 19 },
+  { id: 'tokyo', name: 'Tokyo & Yokohama', country: 'Japan', region: 'Asia', lat: 35.45, lng: 139.68, baseWaitHrs: 15 },
+  { id: 'kaohsiung', name: 'Kaohsiung', country: 'Taiwan', region: 'Asia', lat: 22.56, lng: 120.3, baseWaitHrs: 17 },
+  { id: 'jakarta', name: 'Tanjung Priok (Jakarta)', country: 'Indonesia', region: 'Asia', lat: -6.1, lng: 106.88, baseWaitHrs: 26 },
+
+  // --- EUROPE ---
+  { id: 'rotterdam', name: 'Rotterdam', country: 'Netherlands', region: 'Europe', lat: 51.95, lng: 4.14, baseWaitHrs: 16 },
+  { id: 'antwerp', name: 'Antwerp-Bruges', country: 'Belgium', region: 'Europe', lat: 51.31, lng: 4.32, baseWaitHrs: 18 },
+  { id: 'hamburg', name: 'Hamburg', country: 'Germany', region: 'Europe', lat: 53.52, lng: 9.93, baseWaitHrs: 21 },
+  { id: 'felixstowe', name: 'Felixstowe', country: 'UK', region: 'Europe', lat: 51.95, lng: 1.31, baseWaitHrs: 19 },
+  { id: 'algeciras', name: 'Algeciras & Gibraltar', country: 'Spain', region: 'Europe', lat: 36.13, lng: -5.43, baseWaitHrs: 15 },
+  { id: 'piraeus', name: 'Piraeus', country: 'Greece', region: 'Europe', lat: 37.94, lng: 23.62, baseWaitHrs: 17 },
+
+  // --- UNITED STATES ---
+  { id: 'la-lb', name: 'LA & Long Beach', country: 'USA', region: 'USA', lat: 33.74, lng: -118.26, baseWaitHrs: 29 },
+  { id: 'ny-nj', name: 'New York & New Jersey', country: 'USA', region: 'USA', lat: 40.66, lng: -74.14, baseWaitHrs: 22 },
+  { id: 'savannah', name: 'Savannah', country: 'USA', region: 'USA', lat: 32.08, lng: -81.09, baseWaitHrs: 24 },
+  { id: 'houston', name: 'Houston', country: 'USA', region: 'USA', lat: 29.73, lng: -95.27, baseWaitHrs: 20 },
+  { id: 'seattle', name: 'Seattle & Tacoma', country: 'USA', region: 'USA', lat: 47.58, lng: -122.35, baseWaitHrs: 18 },
+  { id: 'charleston', name: 'Charleston', country: 'USA', region: 'USA', lat: 32.79, lng: -79.92, baseWaitHrs: 19 },
+
+  // --- AUSTRALIA & NEW ZEALAND ---
+  { id: 'melbourne', name: 'Melbourne', country: 'Australia', region: 'Oceania', lat: -37.84, lng: 144.91, baseWaitHrs: 17 },
+  { id: 'sydney', name: 'Port Botany (Sydney)', country: 'Australia', region: 'Oceania', lat: -33.97, lng: 151.22, baseWaitHrs: 19 },
+  { id: 'brisbane', name: 'Brisbane', country: 'Australia', region: 'Oceania', lat: -27.38, lng: 153.17, baseWaitHrs: 15 },
+  { id: 'fremantle', name: 'Fremantle (Perth)', country: 'Australia', region: 'Oceania', lat: -32.04, lng: 115.74, baseWaitHrs: 14 },
+  { id: 'auckland', name: 'Auckland', country: 'New Zealand', region: 'Oceania', lat: -36.84, lng: 174.78, baseWaitHrs: 16 },
+  { id: 'tauranga', name: 'Tauranga', country: 'New Zealand', region: 'Oceania', lat: -37.65, lng: 176.18, baseWaitHrs: 15 },
 ];
 
-export const CARRIERS = ['Maersk', 'MSC', 'CMA CGM', 'Hapag-Lloyd'];
-export const FLAGS = ['Panama', 'Liberia', 'Marshall Islands', 'Singapore', 'Denmark', 'Germany', 'Malta', 'France'];
-export const NAMES = ['Aurora','Zephyr','Orion','Lyra','Vega','Atlas','Nova','Helios','Corsair','Meridian','Sapphire','Cobalt','Falcon','Tundra','Monsoon','Kestrel','Halcyon','Ranger','Polaris','Aegean','Boreas','Cygnus','Delphi','Eclipse','Fortuna','Gemini','Hydra','Iris','Jade','Kronos','Luna','Mistral','Neptune','Onyx','Pegasus','Quasar','Riviera','Sirius','Triton','Umbra','Valiant','Wanderer','Xenon','Yara','Zenith','Aquila'];
-
-type P = LngLat;
-const A: P[] = [[103.7,1.3],[102,2.1],[100,3.6],[97,5.3],[92,5.6],[86,5.6],[80.5,5.7]]; // Singapore -> Malacca -> Sri Lanka
-const B: P[] = [[80.5,5.7],[75,7],[68,10.5],[60,12.5],[51,12.4],[43.5,12.6]];          // Sri Lanka -> Bab el-Mandeb
-const C: P[] = [[43.5,12.6],[41,15.5],[38,20],[35.5,24.5],[33.5,28],[32.6,29.9],[32.35,31.3]]; // Red Sea -> Suez
-const D: P[] = [[32.35,31.3],[28,33.5],[20,34.5],[12,36],[5,37.3],[-2,36.4],[-5.6,36],[-9.6,37],[-9.6,42],[-8,44.5],[-4.5,48.3],[-1,49.8],[2,51],[3.8,52]]; // Med -> Rotterdam
-const rev = (a: P[]) => a.slice().reverse();
-
-// Simulated sea lanes. Vessels travel each lane in both directions.
-export const ROUTES: { from: string; to: string; days: number; pts: P[] }[] = [
-  { from: 'Singapore', to: 'Rotterdam', days: 24, pts: [...A, ...B, ...C, ...D] },
-  { from: 'JNPT', to: 'Singapore', days: 9, pts: [[72.9,18.9],[72.5,15],[74,9],[77,6.5],...rev(A)] },
-  { from: 'Mundra', to: 'Jebel Ali', days: 4, pts: [[69.5,22.6],[66,23],[62,24.5],[58,24.9],[56.9,25.9],[56.4,26.5],[55.6,25.8],[55,25.1]] },
-  { from: 'Mundra', to: 'Rotterdam', days: 21, pts: [[69.5,22.6],[67.5,20],[62,15],[55,12.8],[51,12.4],...C,...D] },
-  { from: 'Jebel Ali', to: 'Singapore', days: 9, pts: [[55,25.1],[56.4,26.5],[56.9,25.9],[58,24.9],[62,23.5],[67,19],[72,11],[77,6.5],...rev(A)] },
-  { from: 'Jebel Ali', to: 'Rotterdam', days: 19, pts: [[55,25.1],[56.4,26.5],[56.9,25.9],[58,24.9],[62,23.5],[60,18],[55,13.5],[51,12.4],...C,...D] },
-];
-
-// Bounding boxes [minLng, minLat, maxLng, maxLat] for the live chokepoint ticker.
 export const CHOKEPOINTS = [
-  { name: 'Suez Canal', box: [31.5, 28, 34, 32] },
-  { name: 'Bab el-Mandeb', box: [41, 11.5, 45, 14] },
-  { name: 'Strait of Hormuz', box: [55.5, 25.5, 57.5, 27] },
-  { name: 'Strait of Malacca', box: [98, 1, 104.5, 5] },
+  { name: 'Strait of Hormuz', box: [24.5, 54.0, 27.0, 57.5] },
+  { name: 'Strait of Malacca', box: [0.5, 98.5, 6.5, 104.5] },
+  { name: 'Suez Canal', box: [29.5, 32.0, 31.6, 32.8] },
+  { name: 'English Channel', box: [49.5, -4.5, 53.0, 4.8] },
+  { name: 'Tasman & Bass Strait', box: [-39.0, 144.0, -33.0, 176.5] },
+];
+
+export const ROUTES: { name: string; pts: [number, number][] }[] = [
+  { name: 'India - Gulf - Suez', pts: [[69.7, 22.74], [62.0, 24.5], [55.06, 25.01], [56.5, 26.2], [43.5, 12.6], [32.31, 31.25]] },
+  { name: 'Suez - Rotterdam', pts: [[32.31, 31.25], [15.0, 36.5], [-5.43, 36.13], [-9.5, 43.0], [1.31, 51.95], [4.14, 51.95]] },
+  { name: 'India - Singapore - East Asia', pts: [[72.95, 18.95], [79.84, 6.95], [95.0, 5.8], [103.82, 1.26], [114.12, 22.33], [122.06, 30.63], [129.04, 35.1]] },
+  { name: 'Singapore - Australia & NZ', pts: [[103.82, 1.26], [106.88, -6.1], [115.74, -32.04], [144.91, -37.84], [151.22, -33.97], [174.78, -36.84]] },
+  { name: 'Trans-Pacific to USA', pts: [[122.06, 30.63], [139.68, 35.45], [-170.0, 42.0], [-122.35, 47.58], [-118.26, 33.74]] },
 ];
