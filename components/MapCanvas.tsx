@@ -45,7 +45,7 @@ const OCEAN_STYLE: maplibregl.StyleSpecification = {
       type: 'raster',
       source: 'esri-ocean',
       minzoom: 0,
-      maxzoom: 13,
+      maxzoom: 10,
       paint: {
         'raster-brightness-max': 0.55,
         'raster-brightness-min': 0.04,
